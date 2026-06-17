@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CaixaCerto — Protótipo navegável (MVP)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/dist/tabler-icons.min.css" />
+<style>
+  :root{
+    --teal:#0F6E56; --teal-mid:#1D9E75; --teal-lt:#E1F5EE;
+    --ink:#1b211f; --muted:#6c7672; --line:#E6E8E7; --bg:#EEF1F0;
+    --card:#ffffff; --pos:#0F6E56; --neg:#B23A28;
+    --amber-t:#8a5a0b; --amber-bg:#FBEFD6;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px 12px}
+  .intro{max-width:360px;text-align:center;margin-bottom:18px}
+  .intro h1{font-size:20px;font-weight:600;color:var(--teal)}
+  .intro p{font-size:13px;color:var(--muted);margin-top:4px}
+  .phone{width:340px;max-width:100%;height:710px;background:#fff;border-radius:34px;border:1px solid var(--line);
+    box-shadow:0 12px 40px rgba(20,40,35,.14);overflow:hidden;display:flex;flex-direction:column;position:relative}
+  .notch{height:26px;display:flex;align-items:center;justify-content:center}
+  .notch span{width:120px;height:7px;border-radius:7px;background:#dfe3e1}
+  .scrollarea{flex:1;overflow-y:auto;background:var(--bg)}
+  .screen{display:none;padding:18px 16px 24px;animation:fade .25s ease}
+  .screen.active{display:block}
+  @keyframes fade{from{opacity:.2;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .brand{display:flex;align-items:center;gap:8px;color:var(--teal);font-weight:600;font-size:17px}
+  .brand i{font-size:22px}
+  .h-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .hello{font-size:15px;font-weight:600}
+  .hello small{display:block;font-size:12px;color:var(--muted);font-weight:400}
+  .iconbtn{width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:19px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+  .hero{background:var(--teal);color:#fff;border:none}
+  .hero .lbl{font-size:13px;opacity:.85}
+  .hero .big{font-size:30px;font-weight:700;margin:4px 0}
+  .hero .delta{font-size:12px;background:rgba(255,255,255,.18);padding:3px 9px;border-radius:20px;display:inline-flex;align-items:center;gap:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat .lbl{font-size:12px;color:var(--muted)}
+  .stat .val{font-size:18px;font-weight:600;margin-top:3px}
+  .stat .val.pos{color:var(--pos)} .stat .val.neg{color:var(--neg)}
+  .alert{background:var(--amber-bg);border:1px solid #f2dca6;color:var(--amber-t);display:flex;gap:10px;align-items:flex-start}
+  .alert i{font-size:20px;margin-top:1px}
+  .alert b{font-weight:600}
+  .alert .a-txt{font-size:13px;line-height:1.35}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:11px;
+    background:var(--teal);color:#fff;font-size:14px;font-weight:600;padding:11px 14px;cursor:pointer;width:100%;margin-top:10px}
+  .btn.ghost{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+  .btn.sm{width:auto;padding:8px 12px;font-size:13px;margin-top:8px}
+  .sec-title{font-size:13px;font-weight:600;color:var(--muted);margin:6px 2px 8px;text-transform:none}
+  .splitbar{height:12px;border-radius:8px;overflow:hidden;display:flex;margin:8px 0 6px}
+  .splitbar .neg-s{background:#9bbcb1} .splitbar .pos-s{background:var(--teal)}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+  .legend .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .dot-t{background:var(--teal)} .dot-g{background:#9bbcb1}
+  .seg{display:flex;background:#e7ebe9;border-radius:11px;padding:3px;margin-bottom:12px}
+  .seg button{flex:1;border:none;background:none;padding:8px;border-radius:9px;font-size:13px;color:var(--muted);font-weight:500;cursor:pointer}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+  .tx{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  .tx:last-child{border-bottom:none}
+  .tx .ic{width:38px;height:38px;border-radius:11px;background:var(--teal-lt);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .tx .info{flex:1;min-width:0}
+  .tx .info .nm{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tx .info .vl{font-size:12px;color:var(--muted)}
+  .tx .vl.pos{color:var(--pos);font-weight:600} .tx .vl.neg{color:var(--neg);font-weight:600}
+  .tag{font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;cursor:pointer;border:1px solid transparent;white-space:nowrap}
+  .tag.neg{background:var(--teal);color:#fff}
+  .tag.pes{background:#eef1f0;color:var(--muted);border-color:var(--line)}
+  .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:10px;line-height:1.4}
+  .prog{height:12px;background:#e7ebe9;border-radius:8px;overflow:hidden;margin:8px 0}
+  .prog i{display:block;height:100%;background:var(--teal);width:47%}
+  .kv{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .kv:last-child{border-bottom:none}
+  .kv .ok{color:var(--pos);font-weight:600;display:inline-flex;align-items:center;gap:4px}
+  .tabbar{display:flex;background:#fff;border-top:1px solid var(--line)}
+  .tabbar button{flex:1;border:none;background:none;padding:10px 0 12px;display:flex;flex-direction:column;
+    align-items:center;gap:3px;color:var(--muted);font-size:11px;cursor:pointer}
+  .tabbar button i{font-size:22px}
+  .tabbar button.on{color:var(--teal)}
+  .center-intro{text-align:center;padding:28px 18px}
+  .center-intro .logo{width:66px;height:66px;border-radius:20px;background:var(--teal-lt);color:var(--teal);
+    display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 16px}
+  .center-intro h2{font-size:20px;font-weight:700;line-height:1.25}
+  .center-intro p{font-size:13.5px;color:var(--muted);margin-top:8px;line-height:1.45}
+  .secure{font-size:11px;color:var(--muted);margin-top:14px;display:flex;align-items:center;justify-content:center;gap:5px}
+  .secure i{font-size:14px;color:var(--teal)}
+  .caption{max-width:360px;font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.5}
+</style>
+</head>
+<body>
+  <div class="intro">
+    <h1>CaixaCerto — protótipo navegável</h1>
+    <p>MVP • jornada principal do usuário. Toque para navegar entre as telas.</p>
+  </div>
+
+  <div class="phone">
+    <div class="notch"><span></span></div>
+    <div class="scrollarea">
+
+      <section class="screen active" id="s-connect">
+        <div class="brand"><i class="ti ti-wallet"></i> CaixaCerto</div>
+        <div class="center-intro">
+          <div class="logo"><i class="ti ti-arrows-split-2"></i></div>
+          <h2>Separe o dinheiro do seu negócio. Sozinho.</h2>
+          <p>Conecte sua conta uma vez e o CaixaCerto organiza pessoal × negócio, mostra seu lucro real e cuida do seu DAS.</p>
+          <button class="btn" onclick="show('home')"><i class="ti ti-link"></i> Conectar conta (Open Finance)</button>
+          <button class="btn ghost" onclick="show('home')">Já tenho conta — entrar</button>
+          <div class="secure"><i class="ti ti-shield-check"></i> Conexão segura, regulada pelo Banco Central</div>
+        </div>
+      </section>
+
+      <section class="screen" id="s-home">
+        <div class="h-row">
+          <div class="hello">Olá, Juliana <small>Nail designer • MEI</small></div>
+          <div class="iconbtn"><i class="ti ti-bell"></i></div>
+        </div>
+        <div class="card hero">
+          <div class="lbl">Lucro real de junho</div>
+          <div class="big">R$ 2.480</div>
+          <div class="delta"><i class="ti ti-trending-up"></i> +12% vs. maio</div>
+        </div>
+        <div class="grid2">
+          <div class="card stat"><div class="lbl">Entradas</div><div class="val pos">R$ 6.300</div></div>
+          <div class="card stat"><div class="lbl">Saídas do negócio</div><div class="val neg">R$ 3.820</div></div>
+        </div>
+        <div class="card alert">
+          <i class="ti ti-alarm"></i>
+          <div class="a-txt"><b>DAS de junho vence em 5 dias</b> — R$ 76,90. A gente te lembra e gera o boleto.
+            <button class="btn sm" onclick="show('mei')"><i class="ti ti-file-invoice"></i> Ver boleto</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Separação automática do mês</div>
+          <div class="splitbar"><div class="pos-s" style="width:66%"></div><div class="neg-s" style="width:34%"></div></div>
+          <div class="legend"><span><i class="dot dot-t"></i>Negócio 66%</span><span><i class="dot dot-g"></i>Pessoal 34%</span></div>
+          <button class="btn ghost sm" onclick="show('extrato')" style="width:100%;margin-top:12px">Ver extrato separado</button>
+        </div>
+      </section>
+
+      <section class="screen" id="s-extrato">
+        <div class="h-row"><div class="hello">Extrato</div><div class="iconbtn"><i class="ti ti-search"></i></div></div>
+        <div class="seg">
+          <button class="on" onclick="seg(this)">Tudo</button>
+          <button onclick="seg(this)">Negócio</button>
+          <button onclick="seg(this)">Pessoal</button>
+        </div>
+        <div class="card" style="padding:6px 14px">
+          <div class="tx"><div class="ic"><i class="ti ti-device-mobile"></i></div>
+            <div class="info"><div class="nm">Maquininha — cliente</div><div class="vl">Hoje, 14:20</div></div>
+            <div style="text-align:right"><div class="vl pos">+R$ 120</div><span class="tag neg" onclick="flip(this)">Negócio</span></div></div>
+          <div class="tx"><div class="ic"><i class="ti ti-shopping-cart"></i></div>
+            <div class="info"><div class="nm">Supermercado Dia</div><div class="vl">Ontem, 19:05</div></div>
+            <div style="text-align:right"><div class="vl neg">−R$ 240</div><span class="tag pes" onclick="flip(this)">Pessoal</span></div></div>
+          <div class="tx"><div class="ic"><i class="ti ti-brush"></i></div>
+            <div class="info"><div class="nm">Material de unha — fornecedor</div><div class="vl">12/jun</div></div>
+            <div style="text-align:right"><div class="vl neg">−R$ 180</div><span class="tag neg" onclick="flip(this)">Negócio</span></div></div>
+          <div class="tx"><div class="ic"><i class="ti ti-pig-money"></i></div>
+            <div class="info"><div class="nm">Pix recebido — Ana C.</div><div class="vl">11/jun</div></div>
+            <div style="text-align:right"><div class="vl pos">+R$ 90</div><span class="tag neg" onclick="flip(this)">Negócio</span></div></div>
+          <div class="tx"><div class="ic"><i class="ti ti-pill"></i></div>
+            <div class="info"><div class="nm">Farmácia São João</div><div class="vl">10/jun</div></div>
+            <div style="text-align:right"><div class="vl neg">−R$ 60</div><span class="tag pes" onclick="flip(this)">Pessoal</span></div></div>
+        </div>
+        <div class="hint"><i class="ti ti-bulb"></i> Toque na etiqueta para corrigir. O CaixaCerto aprende e classifica melhor a cada mês.</div>
+      </section>
+
+      <section class="screen" id="s-mei">
+        <div class="h-row"><div class="hello">Meu MEI</div><div class="iconbtn"><i class="ti ti-id-badge-2"></i></div></div>
+        <div class="card">
+          <div class="sec-title">Imposto (DAS)</div>
+          <div class="kv"><span>Maio / 2026</span><span class="ok"><i class="ti ti-circle-check"></i> Pago</span></div>
+          <div class="kv"><span>Junho / 2026</span><span style="color:var(--amber-t);font-weight:600">Vence 20/jun • R$ 76,90</span></div>
+          <button class="btn sm" style="width:100%"><i class="ti ti-download"></i> Gerar boleto do DAS</button>
+        </div>
+        <div class="card">
+          <div class="sec-title">Limite de faturamento do ano</div>
+          <div class="prog"><i></i></div>
+          <div class="legend" style="justify-content:space-between">
+            <span>R$ 38.200 usados</span><span>Teto: R$ 81.000</span>
+          </div>
+          <div class="hint" style="text-align:left;margin-top:8px"><i class="ti ti-shield-check" style="color:var(--teal)"></i> Você está em 47% do limite. Sem risco de desenquadramento.</div>
+        </div>
+        <div class="card">
+          <div class="sec-title">Ferramentas</div>
+          <button class="btn ghost sm" style="width:100%"><i class="ti ti-calculator"></i> Calcular preço de um serviço</button>
+          <button class="btn ghost sm" style="width:100%;margin-top:10px"><i class="ti ti-report-money"></i> Relatório do mês</button>
+        </div>
+      </section>
+
+    </div>
+
+    <nav class="tabbar">
+      <button class="on" id="t-home" onclick="show('home')"><i class="ti ti-home"></i>Início</button>
+      <button id="t-extrato" onclick="show('extrato')"><i class="ti ti-receipt"></i>Extrato</button>
+      <button id="t-mei" onclick="show('mei')"><i class="ti ti-building-bank"></i>MEI</button>
+    </nav>
+  </div>
+
+  <div class="caption">CaixaCerto — protótipo de alta fidelidade do MVP. Jornada principal: conectar conta → ver lucro real → conferir a separação automática → acompanhar o DAS e o limite do MEI.</div>
+
+<script>
+  function show(name){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    var el=document.getElementById('s-'+name); if(el) el.classList.add('active');
+    document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('on'));
+    var tb=document.getElementById('t-'+name); if(tb) tb.classList.add('on');
+    var sa=document.querySelector('.scrollarea'); if(sa) sa.scrollTop=0;
+  }
+  function seg(btn){btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+  function flip(tag){
+    if(tag.classList.contains('neg')){tag.classList.remove('neg');tag.classList.add('pes');tag.textContent='Pessoal';}
+    else{tag.classList.remove('pes');tag.classList.add('neg');tag.textContent='Negócio';}
+  }
+</script>
+</body>
+</html>
